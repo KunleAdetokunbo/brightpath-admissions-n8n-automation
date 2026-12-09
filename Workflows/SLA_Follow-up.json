@@ -1,0 +1,255 @@
+{
+  "name": "Capstone project - workflow 3 (SLA Follow-up)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a677ffc8-6a0d-4dcc-88c3-75ce0ca22e46",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "H8Pj2juRu6XvWMAo",
+          "mode": "list",
+          "cachedResultName": "Brightpath Application Table",
+          "cachedResultUrl": "/projects/BoYhy4LUExyDZE12/datatables/H8Pj2juRu6XvWMAo"
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "06615605-00a0-4208-a8d0-60b7814dee99",
+      "name": "Get All Applications"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "2ffbda7b-10ed-4bdf-81ed-68b596c5c4d6",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "Under Review",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "f9ef43d9-9f88-44c9-b044-78024e539b45",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "More Information Required",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "d2fd67f6-4137-466f-9972-745e0535c806",
+      "name": "Filter Stale Applications"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "b9f60fd1-2532-4073-8a8b-79537195658c",
+              "leftValue": "={{ DateTime.fromISO($json.last_updated) < $now.minus({ days: 3\n}) }}",
+              "rightValue": "2026-12-02T21:04:37",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        672,
+        0
+      ],
+      "id": "2d693f42-264f-455b-a4ef-f986545b8a30",
+      "name": "Is Overdue?"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "9dZIDx3pIVztoLLd",
+          "mode": "list",
+          "cachedResultName": "Followup_Queue",
+          "cachedResultUrl": "/projects/BoYhy4LUExyDZE12/datatables/9dZIDx3pIVztoLLd"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "application_id": "={{ $json.application_id }}",
+            "applicant_name": "={{ $json.full_name }}",
+            "status": "={{ $json.status }}",
+            "flagged_at": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "application_id",
+              "displayName": "application_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "applicant_name",
+              "displayName": "applicant_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "flagged_at",
+              "displayName": "flagged_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1056,
+        -16
+      ],
+      "id": "cecd997b-3074-4494-a592-928fdd0d0aec",
+      "name": "Log to Followup Queue"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get All Applications",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get All Applications": {
+      "main": [
+        [
+          {
+            "node": "Filter Stale Applications",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Stale Applications": {
+      "main": [
+        [
+          {
+            "node": "Is Overdue?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Overdue?": {
+      "main": [
+        [
+          {
+            "node": "Log to Followup Queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ec41730d-e65c-4836-8e94-156e26e812e7",
+  "meta": {
+    "instanceId": "f0007535aefa177c8d33a049edfdac35c39c28d02f155601777dfda5b6329088"
+  },
+  "nodeGroups": [],
+  "id": "ncCoNmTl2xNBFXSm",
+  "tags": []
+}

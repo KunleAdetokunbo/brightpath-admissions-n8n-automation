@@ -1,0 +1,4 @@
+﻿id,cohort_id,programme,cohort_name,available_seats,createdAt,updatedAt
+1,DA-C1,Data Analytics,Cohort 3,4,2026-12-02T09:33:45.738Z,2026-12-03T07:28:09.511Z
+2,CS-C2,Cybersecurity,Cohort 1,0,2026-12-02T09:35:08.716Z,2026-12-03T07:44:46.972Z
+3,AI-C3,AI Automation,Cohort 1,10,2026-12-03T02:59:02.792Z,2026-12-03T07:14:25.472Z

@@ -1,0 +1,1290 @@
+{
+  "name": "Capstone Project - workflow 1 (Admission Intake)",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "dc314e7b-7ee7-46b5-9ffc-e3f27bff1ac3",
+              "leftValue": "={{ $json['Full Name'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "04ce3d36-0ad6-4978-a127-ac0bc760900a",
+              "leftValue": "={{ $json.Email }}",
+              "rightValue": "@",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "cc802e8d-7012-4c3f-8d71-ab44effe70ba",
+      "name": "Check valid fields"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Application incomplete",
+        "completionMessage": "Please provide a valid name and email.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        896,
+        224
+      ],
+      "id": "1adde8dc-63a9-4b60-8193-02c5352619c4",
+      "name": "Form",
+      "webhookId": "b34f5b09-8948-4185-8122-1e252d828163"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "H8Pj2juRu6XvWMAo",
+          "mode": "list",
+          "cachedResultName": "Brightpath Application Table",
+          "cachedResultUrl": "/projects/BoYhy4LUExyDZE12/datatables/H8Pj2juRu6XvWMAo"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "email",
+              "keyValue": "={{ $('Normalized Data').item.json.clean_email }}"
+            },
+            {
+              "keyName": "programme",
+              "keyValue": "={{ $('Normalized Data').first().json.Programme }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "386e32d4-bf88-4876-b122-665727a9d7c6",
+      "name": "Find Duplicates",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "530fdac1-9f65-4f9e-a8d8-2d8fde8a883c",
+              "leftValue": "={{ $json?.application_id || '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "6b13bfb1-8148-4e2a-b647-ef451f1db386",
+              "leftValue": "={{ $json?.status || '' }}",
+              "rightValue": "Rejected",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "94246c1f-205b-4b53-8a39-964830efe3b8",
+              "leftValue": "={{ $json?.status || '' }}",
+              "rightValue": "Withdrawn",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "4be933a0-10f4-4e9b-957e-986ccee8eb5f",
+      "name": "Active Duplicate?"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "=\n{{ $('Normalized Data').first().json.Programme.trim() }}",
+                    "rightValue": "Data ",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "1643b9f7-47a5-4b9d-92ad-7f3cbf09b1ab"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "6b5c352f-9c83-45b0-974b-f0721dc9dc25",
+                    "leftValue": "={{ $('Normalized Data').first().json.Programme.trim() }}",
+                    "rightValue": "Cyber",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "bd1eb150-108b-4431-be20-c920a13646b1",
+                    "leftValue": "={{ $('Normalized Data').first().json.Programme.trim() }}",
+                    "rightValue": "AI ",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "daed3e1d-a479-45d1-bb9f-600f72700605",
+      "name": "Route by programme"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "a42aa822-cc88-4c82-a875-a6f035638532",
+              "leftValue": "={{ $('Normalized Data').item.json.Qualification }}",
+              "rightValue": "Below Secondary",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "40a70245-a042-4d95-a7c5-1d9c684c7a82",
+              "leftValue": "={{ $('Normalized Data').item.json.Experience.toLowerCase() }}",
+              "rightValue": "computer|pc|laptop|windows|mac|typing|internet|it",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1360,
+        32
+      ],
+      "id": "e5d7de70-2fa8-4dfb-aa23-ebe276e529d9",
+      "name": "Cybersecurity Rule"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "b8bc4c9f-e9a9-4366-9af5-ae0fd77f87c3",
+              "leftValue": "={{ $('Normalized Data').item.json.Qualification }}",
+              "rightValue": "Below Secondary",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "c45e50cd-ff78-40e8-aa2d-32fa9f70df2d",
+              "leftValue": "={{ $('Normalized Data').item.json.Experience.toLowerCase() }}",
+              "rightValue": "spreadsheet|excel|sheets|csv|tables",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1360,
+        -128
+      ],
+      "id": "6206f7a8-d01c-4722-9974-06238f08886c",
+      "name": "Data Analytics Rule"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "5304114b-62c5-463b-b7c4-e9d8b60a5c89",
+              "leftValue": "={{ $('Normalized Data').item.json.Qualification }}",
+              "rightValue": "Below Secondary",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "ccad87e4-d2e4-4764-996d-fe5afd2ab281",
+              "leftValue": "={{ $('Normalized Data').item.json.Experience.toLowerCase() }}",
+              "rightValue": "digital|software|apps|tools|browser|cloud|automation|internet",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1360,
+        208
+      ],
+      "id": "6cfa9a0d-4264-4a32-b302-53ae5b5a32de",
+      "name": "AI Automation Rule"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "H8Pj2juRu6XvWMAo",
+          "mode": "list",
+          "cachedResultName": "Brightpath Application Table",
+          "cachedResultUrl": "/projects/BoYhy4LUExyDZE12/datatables/H8Pj2juRu6XvWMAo"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "application_id": "={{ $('Normalized Data').item.json.app_id }}",
+            "submitted_at": "={{ $('Normalized Data').item.json.submittedAt }}",
+            "full_name": "={{ $('Normalized Data').item.json['Full Name'] }}",
+            "email": "={{ $('Normalized Data').item.json.Email }}",
+            "programme": "={{ $('Normalized Data').item.json.Programme }}",
+            "qualification": "={{ $('Normalized Data').item.json.Qualification }}",
+            "experience": "={{ $('Normalized Data').item.json.Experience }}",
+            "motivation": "={{ $('Normalized Data').item.json.Motivation }}",
+            "preferred_cohort": "={{ $('Normalized Data').item.json['Preferred Cohort'] }}",
+            "status": "Under Review",
+            "last_updated": "={{ $('Normalized Data').item.json.timestamp }}",
+            "preliminary_assessment": "={{ $json.prelim_result }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "application_id",
+              "displayName": "application_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "submitted_at",
+              "displayName": "submitted_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "full_name",
+              "displayName": "full_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "programme",
+              "displayName": "programme",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "qualification",
+              "displayName": "qualification",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "experience",
+              "displayName": "experience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "motivation",
+              "displayName": "motivation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "preferred_cohort",
+              "displayName": "preferred_cohort",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "preliminary_assessment",
+              "displayName": "preliminary_assessment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "reviewer_notes",
+              "displayName": "reviewer_notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigned_cohort",
+              "displayName": "assigned_cohort",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_updated",
+              "displayName": "last_updated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2096,
+        48
+      ],
+      "id": "aaf49112-1368-4d77-aed2-381f13aed985",
+      "name": "Save Valid Application"
+    },
+    {
+      "parameters": {
+        "formTitle": "Bright Path Application Form",
+        "formDescription": "All interested candidates should please fill out the form.  ",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Full Name"
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "Programme",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "AI Automation"
+                  },
+                  {
+                    "option": "Cybersecurity"
+                  },
+                  {
+                    "option": "Data Analytics"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Qualification",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Below Secondary"
+                  },
+                  {
+                    "option": "Secondary School"
+                  },
+                  {
+                    "option": "Degree"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Experience"
+            },
+            {
+              "fieldLabel": "Motivation",
+              "fieldType": "textarea"
+            },
+            {
+              "fieldLabel": "Preferred Cohort",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Cohort 1"
+                  },
+                  {
+                    "option": "Cohort 2"
+                  },
+                  {
+                    "option": "Cohort 3"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "id": "83d4409d-bbf0-4172-a42a-ea733fd78e0e",
+      "name": "Application Intake",
+      "webhookId": "c6b3eaec-cbda-48b6-95da-4d858cfd61c3"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Successful Application",
+        "completionMessage": "=Submitted! Your ID is  {{ $json.application_id }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        2320,
+        48
+      ],
+      "id": "bd321e3a-2f02-4402-9da2-6707a17cddd5",
+      "name": "Form Completion",
+      "webhookId": "b7bbb0d7-a09a-4211-8215-f306cf53f093"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5d484634-e6fa-493e-bb5a-11f2748851f9",
+              "name": "clean_email",
+              "value": "={{ $json.Email }}",
+              "type": "string"
+            },
+            {
+              "id": "8af31581-6376-4591-9171-5ed7c2608f92",
+              "name": "app_id",
+              "value": "=APP-{{ $now.toFormat('yyyyMMdd-HHmmss') }}",
+              "type": "string"
+            },
+            {
+              "id": "dbe3e121-792c-41f8-b7d4-5dc74952b797",
+              "name": "timestamp",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "d13e9dc0-33bc-4149-aaae-eab24580ca3c",
+      "name": "Normalized Data"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "04874723-d8c1-4fe6-8052-c4bba234c501",
+              "name": "prelim_result",
+              "value": "Eligible",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1760,
+        -128
+      ],
+      "id": "4c231488-d123-47ef-aa93-b13a46519a2e",
+      "name": "Eligible"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fb8b37f8-0372-44e1-b8f6-9582a8ea3b29",
+              "name": "prelim_result",
+              "value": "Needs Human Review",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1744,
+        208
+      ],
+      "id": "a610e8f0-3382-4596-ac54-1fe5cc7cb501",
+      "name": "Human Review"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "H8Pj2juRu6XvWMAo",
+          "mode": "list",
+          "cachedResultName": "Brightpath Application Table",
+          "cachedResultUrl": "/projects/BoYhy4LUExyDZE12/datatables/H8Pj2juRu6XvWMAo"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "application_id": "={{ $json.app_id }}",
+            "full_name": "={{ $json['Full Name'] }}",
+            "email": "={{ $json.Email }}",
+            "status": "Incomplete"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "application_id",
+              "displayName": "application_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "submitted_at",
+              "displayName": "submitted_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "full_name",
+              "displayName": "full_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "programme",
+              "displayName": "programme",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "qualification",
+              "displayName": "qualification",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "experience",
+              "displayName": "experience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "motivation",
+              "displayName": "motivation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "preferred_cohort",
+              "displayName": "preferred_cohort",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "preliminary_assessment",
+              "displayName": "preliminary_assessment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "reviewer_notes",
+              "displayName": "reviewer_notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigned_cohort",
+              "displayName": "assigned_cohort",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_updated",
+              "displayName": "last_updated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        96
+      ],
+      "id": "4231491f-2b84-495d-bea6-4e49eacd3910",
+      "name": "Incomplete Application"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "H8Pj2juRu6XvWMAo",
+          "mode": "list",
+          "cachedResultName": "Brightpath Application Table",
+          "cachedResultUrl": "/projects/BoYhy4LUExyDZE12/datatables/H8Pj2juRu6XvWMAo"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "application_id": "={{ $('Normalized Data').first().json.app_id }}",
+            "submitted_at": "={{ $('Normalized Data').first().json.timestamp }}",
+            "full_name": "={{ $('Normalized Data').first().json['Full Name'] }}",
+            "email": "={{ $('Normalized Data').first().json.clean_email }}",
+            "programme": "={{ $('Normalized Data').first().json.Programme }}",
+            "qualification": "={{ $('Normalized Data').first().json.Qualification }}",
+            "experience": "={{ $('Normalized Data').first().json.Experience }}",
+            "motivation": "={{ $('Normalized Data').first().json.Motivation }}",
+            "preferred_cohort": "={{ $('Normalized Data').first().json['Preferred Cohort'] }}",
+            "status": "Duplicate Flagged",
+            "last_updated": "={{ $('Normalized Data').first().json.timestamp }}",
+            "reviewer_notes": "Active application already exists for this email and programme"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "application_id",
+              "displayName": "application_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "submitted_at",
+              "displayName": "submitted_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "full_name",
+              "displayName": "full_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "programme",
+              "displayName": "programme",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "qualification",
+              "displayName": "qualification",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "experience",
+              "displayName": "experience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "motivation",
+              "displayName": "motivation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "preferred_cohort",
+              "displayName": "preferred_cohort",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "preliminary_assessment",
+              "displayName": "preliminary_assessment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "reviewer_notes",
+              "displayName": "reviewer_notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assigned_cohort",
+              "displayName": "assigned_cohort",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_updated",
+              "displayName": "last_updated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        -192
+      ],
+      "id": "a0703af0-e88b-4229-b469-afdc7c739baf",
+      "name": "Duplicate Flagged"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Check valid fields": {
+      "main": [
+        [
+          {
+            "node": "Find Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Incomplete Application",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Duplicates": {
+      "main": [
+        [
+          {
+            "node": "Active Duplicate?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Active Duplicate?": {
+      "main": [
+        [
+          {
+            "node": "Duplicate Flagged",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Route by programme",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by programme": {
+      "main": [
+        [
+          {
+            "node": "Data Analytics Rule",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Cybersecurity Rule",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Automation Rule",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Data Analytics Rule": {
+      "main": [
+        [
+          {
+            "node": "Eligible",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Human Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cybersecurity Rule": {
+      "main": [
+        [
+          {
+            "node": "Eligible",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Human Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Automation Rule": {
+      "main": [
+        [
+          {
+            "node": "Eligible",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Human Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Valid Application": {
+      "main": [
+        [
+          {
+            "node": "Form Completion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Application Intake": {
+      "main": [
+        [
+          {
+            "node": "Normalized Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalized Data": {
+      "main": [
+        [
+          {
+            "node": "Check valid fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eligible": {
+      "main": [
+        [
+          {
+            "node": "Save Valid Application",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Human Review": {
+      "main": [
+        [
+          {
+            "node": "Save Valid Application",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Incomplete Application": {
+      "main": [
+        [
+          {
+            "node": "Form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "cb0e1fa7-b8a6-481d-9bd3-89cc0edb77ad",
+  "meta": {
+    "instanceId": "f0007535aefa177c8d33a049edfdac35c39c28d02f155601777dfda5b6329088"
+  },
+  "nodeGroups": [],
+  "id": "cpJKshnLOE21qgXc",
+  "tags": []
+}
