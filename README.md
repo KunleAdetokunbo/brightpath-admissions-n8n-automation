@@ -1,4 +1,4 @@
-# brightpath-admissions-n8n-automation
+# Brightpath-admissions-n8n-automation
 A workflow built to address the challenges of the manual admissions process.
 Live demo: https://drive.google.com/file/d/1P-8CA4ZyLpheVIG2iDUxv3XTOl9GNnwv/view?usp=sharing
 
